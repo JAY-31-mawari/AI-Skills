@@ -1,0 +1,28 @@
+# Copy to .github/workflows/ and skills are read from .agents/skills/.
+# Mark this job as a required status check, and restrict edits to .agents/, tools/ and this file with CODEOWNERS.
+name: quality-gate
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --no-install tsc --noEmit
+      - run: npx --no-install eslint . --max-warnings 0
+      - run: npx --no-install vitest run --coverage --coverage.reporter=json-summary
+      - run: npm run build
+      - run: npm audit --audit-level=high
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: pipx run semgrep scan --config p/owasp-top-ten --error
+      - run: python tools/ci/gate.py

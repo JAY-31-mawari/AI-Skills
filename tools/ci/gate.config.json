@@ -1,0 +1,8 @@
+{
+  "frontend": { "script": "check_frontend.py", "path": "src" },
+  "data-fetching": { "script": "check_data.py", "path": "src" },
+  "backend": { "script": "check_structure.py", "path": "src" },
+  "database": { "script": "check_migrations.py", "path": "supabase/migrations" },
+  "security": { "script": "check_security.py", "path": "." },
+  "testing": { "script": "check_tests.py", "path": "." }
+}
